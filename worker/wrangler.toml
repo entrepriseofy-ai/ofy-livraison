@@ -1,0 +1,9 @@
+name = "ofy-notif"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+PROJECT_ID = "ofy-livraison-a1b2c"
+API_KEY = "AIzaSyDyg-X3Vc0bPTKzhNlDv7FyFtkPh6r2s9w"
+ALLOWED_ORIGIN = "https://entrepriseofy-ai.github.io"
+SITE_URL = "https://entrepriseofy-ai.github.io/ofy-livraison/"

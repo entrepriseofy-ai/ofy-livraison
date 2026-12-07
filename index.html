@@ -79,6 +79,7 @@ main.st{max-width:1100px}.sgc{width:100%;height:140px;border:1px solid var(--bd)
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const ZONES0={"Centre-ville":500,"Nord":700,"Sud":700,"Est":800,"Ouest":800,"Hors zone":1500},zones=()=>C.meta.zones||ZONES0;
 const FLOW=["Nouvelle","Confirmée","Assignée","En cours de livraison","Livrée"];
@@ -159,7 +160,7 @@ function qty(id,d){const K=["cn","ct","ca","cm","cz","cp","cref"],v={};K.forEach
  if(CAP&&PAYM.includes(o.pay)){const cb=[...document.querySelectorAll("#md button")].find(b=>b.textContent.includes("Envoyer"));if(cb){cb.disabled=true;cb.textContent="Envoi…"}try{await FS.collection("captures").doc(o.id).set({code:o.code,nom:o.nom,tel:o.tel,pay:o.pay,img:CAP,at:Date.now()});o.cap=1}catch(e){o.cap=1;o.capt=CAP}}
  if(VOC){o.voc=1;put("vocaux",{id:o.id,code:o.code,nom:o.nom,tel:o.tel,audio:VOC})}put("orders",o);notifyOrder(o);cart=[];GPS=null;VOC="";CAP="";saveCart();
  const t=encodeURIComponent(`Bonjour OFY, commande ${o.code} (${o.cmd}) de ${o.nom} : ${lines.map(l=>l.q+"× "+l.nom).join(", ")}. Total ${F(o.total)}. Paiement : ${o.pay}${o.pref?" (réf. "+o.pref+")":""}. Tél ${o.tel}${o.gps?` Position : https://maps.google.com/?q=${o.gps.lat},${o.gps.lng}`:""}`);
- openM(`<h2>✔ Commande envoyée</h2><p>Votre code de suivi :</p><div class="pr" style="font-size:24px">${o.code}</div><p class="m">Conservez-le pour suivre votre colis. Total à payer : ${F(o.total)}.</p>${PAYM.includes(o.pay)?`<p class="c" style="margin:8px 0">📲 Paiement <b>${esc(o.pay)}</b> au <b>${esc(PNUM(o.pay))}</b>. ✔ Votre capture de paiement a bien été envoyée.</p>`:""}<a href="https://wa.me/${waNum(MT().wa)}?text=${t}" target="_blank" rel="noopener"><button class="w" style="width:100%">Confirmer par WhatsApp</button></a><button class="o" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button>`)}
+ openM(`<h2>✔ Commande envoyée</h2><p>Votre code de suivi :</p><div class="pr" style="font-size:24px">${o.code}</div><p class="m">Conservez-le pour suivre votre colis. Total à payer : ${F(o.total)}.</p>${pushOK()?`<button class="o" style="width:100%;margin:6px 0" onclick="pushOn('client','${esc(o.code)}',this)">🔔 Me prévenir quand ma commande avance</button>`:""}${PAYM.includes(o.pay)?`<p class="c" style="margin:8px 0">📲 Paiement <b>${esc(o.pay)}</b> au <b>${esc(PNUM(o.pay))}</b>. ✔ Votre capture de paiement a bien été envoyée.</p>`:""}<a href="https://wa.me/${waNum(MT().wa)}?text=${t}" target="_blank" rel="noopener"><button class="w" style="width:100%">Confirmer par WhatsApp</button></a><button class="o" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button>`)}
 function trackM(){openM(`<h2>Suivre ma commande</h2><input id="tc" placeholder="OFY/L/00000"><button style="margin-top:8px" onclick="trk()">Suivre</button><div id="tr"></div><button class="o" style="margin-top:8px" onclick="closeM()">Fermer</button><hr><h2>Vérifier un reçu</h2><input id="vc" placeholder="OFY/R/2026/000001"><button class="b" style="margin-top:8px" onclick="vrf()">Vérifier</button><div id="vr"></div>`)}
 function trk(){const o=C.orders.find(x=>x.code.toLowerCase()==tc.value.trim().toLowerCase());tr.innerHTML=o?`<p><b>${o.code}</b> <span class="bd">${esc(o.st)}</span></p><ol>${o.hist.map(h=>`<li>${esc(h[0])} <span class="m">${h[1]}</span></li>`).join("")}</ol>${o.liv?`<p class="m">Livreur : ${esc(o.liv)}</p>`:""}`:'<p style="color:var(--rd)">Code introuvable.</p>'}
 function vrf(){const n=vc.value.trim().toUpperCase().replace(/-/g,"/"),r=C.receipts.find(x=>x.no==n);vr.innerHTML=r?`<p style="color:${r.st=="valide"?"var(--g)":"var(--rd)"}"><b>${r.st=="valide"?"✔ Reçu valide":"✖ Reçu annulé"}</b></p><div class="m">${r.no} · ${r.date}<br>Client : ${esc(r.nom.slice(0,2))}*** · ${F(r.amt)}<br>Suivi : ${esc(r.code)}</div>`:'<p style="color:var(--rd)">Reçu inconnu.</p>'}
@@ -320,8 +321,23 @@ function saveCt(){if(!ct1.value.trim())return alert("Le numéro d’appel princi
 /* ===== Sonnerie d'alerte (nouvelle commande / livraison assignée) ===== */
 let AC=null,ALM=null,SEEN=null;
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}}
-function alarmBar(){return`<div class="c row" style="align-items:center;padding:8px 12px"><span class="m" style="flex:2">🔔 Sonnerie ${role=="liv"?"à chaque livraison assignée":"à chaque nouvelle commande"}</span><button class="sm o" onclick="alarmTest()">Tester</button></div>`}
+function alarmBar(){return`<div class="c row" style="align-items:center;padding:8px 12px"><span class="m" style="flex:2">🔔 Sonnerie ${role=="liv"?"à chaque livraison assignée":"à chaque nouvelle commande"}</span><button class="sm o" onclick="alarmTest()">Tester</button></div>${pushOK()&&!pushDone("staff")?`<div class="c row" style="align-items:center;padding:8px 12px;border:2px solid var(--gold)"><span class="m" style="flex:2">📲 Recevoir les notifications sur ce téléphone, même application fermée</span><button class="sm" onclick="pushOn('staff','',this)">🔔 Activer</button></div>`:""}`}
 function alarmTest(){unlockAudio();alarm("TEST")}
+/* ===== Notifications Google (Firebase Cloud Messaging via Cloudflare) ===== */
+const PUSHW="",VAPID="BPZj-XlvUQ3IVZWU-AaYxsJO2zMmB8wCkFf9B9yhQsm38CSYmzi56gJvin6-jU-8zBouqAd-e5uegFDf8_3T3zs";
+const pushOK=()=>!!(PUSHW&&window.firebase&&firebase.messaging&&"serviceWorker" in navigator&&"Notification" in window);
+const pushDone=k=>{try{return localStorage.getItem("ofyPush_"+k)=="1"}catch(e){return false}};
+async function pushOn(kind,code,btn){if(!pushOK())return alert("Les notifications ne sont pas encore disponibles sur ce téléphone.");
+ try{if(btn){btn.disabled=true;btn.textContent="Activation…"}
+  const perm=await Notification.requestPermission();if(perm!="granted")throw new Error("Notifications refusées. Autorisez-les dans les réglages du navigateur.");
+  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+  const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(!token)throw new Error("Jeton indisponible");
+  const b={token,kind};if(kind=="staff")b.idToken=await AUTH.currentUser.getIdToken();else b.code=code;
+  const r=await fetch(PUSHW+"/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const d=await r.json();if(!d.ok)throw new Error(d.error||"Erreur");
+  try{localStorage.setItem("ofyPush_"+(kind=="staff"?"staff":code),"1")}catch(e){}
+  if(btn){btn.textContent="✔ Notifications activées"}}
+ catch(e){if(btn){btn.disabled=false;btn.textContent="🔔 Réessayer"}alert("Activation impossible : "+e.message)}}
+function pushN(id){if(PUSHW&&id)fetch(PUSHW+"/notify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{})}
 function chkNew(){if(!role)return;const pend=C.orders.filter(o=>role=="liv"?(o.liv==ME.nom&&o.st=="Assignée"):o.st=="Nouvelle").map(o=>o.id+"|"+o.st);
  if(SEEN===null){SEEN=new Set(pend);return}
  if(pend.some(k=>!SEEN.has(k))){pend.forEach(k=>SEEN.add(k));alarm(role=="liv"?"LIVRAISON ASSIGNÉE":"NOUVELLE COMMANDE")}
@@ -354,7 +370,7 @@ async function go(){const e=le.value.trim(),p=lp.value;if(!e||!p)return alert("E
 async function forgot(){const e=le.value.trim();if(!e.includes("@"))return alert("Entrez d’abord votre e-mail dans la première case.");try{await AUTH.sendPasswordResetEmail(e);alert("E-mail de réinitialisation envoyé.")}catch(x){alert("Impossible d’envoyer l’e-mail.")}}
 /* ---- Écritures ---- */
 async function put(col,o){const i=C[col].findIndex(x=>x.id==o.id);i<0?C[col].push(o):C[col][i]=o;
- try{await FS.collection(col).doc(o.id).set(toFS(o));
+ try{await FS.collection(col).doc(o.id).set(toFS(o));if(col=="orders")pushN(o.id);
   if(col=="orders")await FS.collection("suivi").doc(sid(o.code)).set({code:o.code,st:o.st,hist:toFS(o).hist,liv:o.liv||"",total:o.total,paid:o.paid,at:o.at||Date.now()});
   if(col=="receipts")await FS.collection("recus").doc(sid(o.no)).set({no:o.no,st:o.st,date:o.date,amt:o.amt,n2:String(o.nom||"").slice(0,2),code:o.code})}
  catch(e){console.warn(e);alert("Enregistrement refusé : droits insuffisants.")}rr()}
