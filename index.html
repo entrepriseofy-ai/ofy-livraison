@@ -324,7 +324,7 @@ function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioCon
 function alarmBar(){return`<div class="c row" style="align-items:center;padding:8px 12px"><span class="m" style="flex:2">🔔 Sonnerie ${role=="liv"?"à chaque livraison assignée":"à chaque nouvelle commande"}</span><button class="sm o" onclick="alarmTest()">Tester</button></div>${pushOK()&&!pushDone("staff")?`<div class="c row" style="align-items:center;padding:8px 12px;border:2px solid var(--gold)"><span class="m" style="flex:2">📲 Recevoir les notifications sur ce téléphone, même application fermée</span><button class="sm" onclick="pushOn('staff','',this)">🔔 Activer</button></div>`:""}`}
 function alarmTest(){unlockAudio();alarm("TEST")}
 /* ===== Notifications Google (Firebase Cloud Messaging via Cloudflare) ===== */
-const PUSHW="",VAPID="BPZj-XlvUQ3IVZWU-AaYxsJO2zMmB8wCkFf9B9yhQsm38CSYmzi56gJvin6-jU-8zBouqAd-e5uegFDf8_3T3zs";
+const PUSHW="https://ofy-notif.entrepriseofy.workers.dev",VAPID="BPZj-XlvUQ3IVZWU-AaYxsJO2zMmB8wCkFf9B9yhQsm38CSYmzi56gJvin6-jU-8zBouqAd-e5uegFDf8_3T3zs";
 const pushOK=()=>!!(PUSHW&&window.firebase&&firebase.messaging&&"serviceWorker" in navigator&&"Notification" in window);
 const pushDone=k=>{try{return localStorage.getItem("ofyPush_"+k)=="1"}catch(e){return false}};
 async function pushOn(kind,code,btn){if(!pushOK())return alert("Les notifications ne sont pas encore disponibles sur ce téléphone.");
