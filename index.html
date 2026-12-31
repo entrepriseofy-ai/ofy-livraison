@@ -363,8 +363,8 @@ function annA(id){const a=C.achats.find(x=>x.id==id);if(a.paid>0)return alert("U
 function payAM(id){const a=C.achats.find(x=>x.id==id);openM(`<h2>Payer ${a.no}</h2><p class="m">${esc(a.fnom)} · reste ${F(a.total-a.paid)}</p><label>Montant</label><input id="yq" type="number" value="${a.total-a.paid}"><label>Mode</label><select id="ym">${["Espèces",...PAYM,"Autre paiement mobile","Virement"].map(m=>`<option>${m}</option>`).join("")}</select><div class="row" style="margin-top:8px"><button onclick="payA('${id}')">Valider</button><button class="o" onclick="closeM()">Fermer</button></div>`)}
 function payA(id){const a=C.achats.find(x=>x.id==id),m=Math.round(+yq.value);if(!(m>0)||m>a.total-a.paid)return alert("Montant invalide.");a.paid+=m;(a.pays=a.pays||[]).push({amt:m,mode:ym.value,date:now()});put("achats",a);closeM()}
 
-function zSave(){const Z={};Object.keys(zones()).forEach((k,i)=>{Z[k]=Math.max(0,Math.round(+$("zf"+i).value||0))});const nf=Math.max(0,Math.round(+zv.value||0));zn.value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(n=>{Z[n]=nf});putMeta({zones:Z});alert("Frais de livraison enregistrés")}
-function zDel(i){const Z={...zones()},k=Object.keys(Z)[i];if(Object.keys(Z).length<2)return alert("Gardez au moins un quartier.");if(!confirm("Supprimer "+k+" ?"))return;delete Z[k];putMeta({zones:Z})}
+function zSave(){const Z={};Object.keys(zones()).forEach((k,i)=>{Z[k]=Math.max(0,Math.round(+$("zf"+i).value||0))});const nf=Math.max(0,Math.round(+zv.value||0));zn.value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(n=>{Z[n]=nf});putZones(Z);alert("Frais de livraison enregistrés")}
+function zDel(i){const Z={...zones()},k=Object.keys(Z)[i];if(Object.keys(Z).length<2)return alert("Gardez au moins un quartier.");if(!confirm("Supprimer "+k+" ?"))return;delete Z[k];putZones(Z)}
 let VOC="",VREC=null,VT=0;
 function back(){if($("md").style.display=="block")return closeM();if(role=="liv"&&ltab=="c"){ltab="t";return render()}if(role&&role!="liv"&&tab!="orders"){tab="orders";return render()}out()}
 async function vocTog(){if(VREC){VREC.stop();return}
@@ -439,6 +439,7 @@ async function put(col,o){const i=C[col].findIndex(x=>x.id==o.id);i<0?C[col].pus
   if(col=="orders")await FS.collection("suivi").doc(sid(o.code)).set({code:o.code,st:o.st,hist:toFS(o).hist,liv:o.liv||"",total:o.total,paid:o.paid,at:o.at||Date.now()});
   if(col=="receipts")await FS.collection("recus").doc(sid(o.no)).set({no:o.no,st:o.st,date:o.date,amt:o.amt,n2:String(o.nom||"").slice(0,2),code:o.code})}
  catch(e){console.warn(e);alert("Enregistrement refusé : droits insuffisants.")}rr()}
+async function putZones(Z){C.meta={...C.meta,zones:Z};try{await FS.doc("meta/main").update({zones:Z})}catch(e){alert("Enregistrement refusé : droits insuffisants.")}rr()}
 async function putMeta(p){C.meta={...C.meta,...p};try{await FS.doc("meta/main").set(p,{merge:true})}catch(e){alert("Enregistrement refusé : droits insuffisants.")}rr()}
 async function del(col,id){const o=col=="orders"?C.orders.find(x=>x.id==id):null;C[col]=C[col].filter(x=>x.id!=id);
  try{await FS.collection(col).doc(id).delete();if(o){C.vocaux=C.vocaux.filter(x=>x.id!=id);C.preuves=C.preuves.filter(x=>x.id!=id);await FS.collection("suivi").doc(sid(o.code)).delete().catch(()=>{});for(const c of["vocaux","preuves","captures"])await FS.collection(c).doc(id).delete().catch(()=>{});await FS.collection("captures").doc("t_"+id).delete().catch(()=>{})}}catch(e){console.warn(e)}rr()}
