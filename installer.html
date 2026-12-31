@@ -4,49 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b7a3e">
-<title>Installer OFY Livraison</title>
+<title>OFY Livraison</title>
+<meta name="description" content="Installez l'appli OFY Livraison sur votre téléphone en une touche.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OFY Livraison">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b7a3e;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;padding:24px}
-.c{background:#fff;border-radius:28px;padding:34px 24px 28px;width:min(420px,100%);text-align:center;box-shadow:0 12px 40px #0003}
-.c img{width:112px;height:112px;border-radius:26px;box-shadow:0 4px 16px #0002}
-h1{margin:16px 0 4px;font-size:28px}
-p{margin:0 0 22px;color:#555}
-.b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:18px;background:#0b7a3e;color:#fff;font:800 21px system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.b:active{transform:scale(.98)}
-.l{display:inline-block;margin-top:16px;color:#0b7a3e;font-weight:700;text-decoration:none;padding:8px}
-#h{display:none;text-align:left;background:#f4f4f6;border-radius:16px;padding:14px 16px;margin-top:18px;font-size:16px}
-#h ol{margin:6px 0 0;padding-left:22px}#h li{margin:4px 0}
-#ok{display:none;margin-top:14px;color:#0a7a3a;font-weight:700}
+html,body{margin:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b7a3e;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;padding:20px 16px 90px}
+.c{background:#fff;border-radius:28px;padding:30px 22px 22px;width:min(440px,100%);text-align:center;box-shadow:0 12px 40px #0003}
+.logo{width:104px;height:104px;border-radius:24px;box-shadow:0 4px 16px #0002}
+h1{margin:14px 0 2px;font-size:28px}
+.sub{margin:0 0 20px;color:#555}
+.b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:66px;border:0;border-radius:18px;background:#0b7a3e;color:#fff;font:800 21px system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 6px 0 #075a2d}
+.b:active{transform:translateY(3px);box-shadow:0 3px 0 #075a2d}
+.b.sec{background:#fff;color:#0b7a3e;border:2px solid #0b7a3e;box-shadow:none;min-height:54px;font-size:18px;margin-top:12px}
+.b.pulse{animation:p 1.4s infinite}
+@keyframes p{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.l{display:inline-block;margin-top:14px;color:#0b7a3e;font-weight:700;text-decoration:none;padding:8px}
+.box{display:none;text-align:left;background:#f4f6f4;border-radius:18px;padding:14px 16px;margin-top:16px;font-size:16px}
+.box b.t{display:block;font-size:17px;margin-bottom:6px}
+.st{display:flex;gap:12px;align-items:center;margin:10px 0}
+.n{flex:0 0 30px;height:30px;border-radius:50%;background:#0b7a3e;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ic{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;background:#fff;border:1px solid #ccd;border-radius:9px;padding:3px 7px;margin:0 2px;color:#0a64d8;font-weight:700}
+.ic svg{width:22px;height:22px}
+.note{font-size:14px;color:#666;margin-top:8px}
+#ok{display:none;margin-top:14px;color:#0a7a3a;font-weight:800}
+#arrow{display:none;position:fixed;left:50%;bottom:8px;transform:translateX(-50%);text-align:center;color:#fff;font-weight:800;font-size:15px;animation:a 1s infinite;pointer-events:none}
+#arrow span{display:block;font-size:44px;line-height:1}
+@keyframes a{0%,100%{bottom:8px}50%{bottom:22px}}
 </style>
 </head>
 <body>
 <div class="c">
-<img src="icon-192.png" alt="">
+<img class="logo" src="icon-192.png" alt="OFY Livraison">
 <h1>OFY Livraison</h1>
-<p>Commandez, on vous livre à Madaoua et partout au Niger.</p>
-<button class="b" id="go">📲 Installer l’appli</button>
-<div id="ok">✓ Installation lancée. L’appli apparaît sur votre écran d’accueil.</div>
-<div id="h"></div>
+<p class="sub">Commandez, on vous livre à Madaoua et partout au Niger.</p>
+<button class="b" id="go" type="button">📲 Installer l’application</button>
+<div id="ok">✓ C’est fait ! L’appli OFY est sur votre écran d’accueil.</div>
+<div class="box" id="h"></div>
 <a class="l" href="./">Ouvrir sans installer</a>
 </div>
+<div id="arrow">Le bouton Partager est en bas<span>⬇</span></div>
 <script>
+(function(){
+var U=navigator.userAgent||'',btn=document.getElementById('go'),H=document.getElementById('h'),OK=document.getElementById('ok'),AR=document.getElementById('arrow');
+var LINK=location.href.split('#')[0];
+var ios=/iphone|ipad|ipod/i.test(U)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var iphone=/iphone|ipod/i.test(U);
+var android=/android/i.test(U);
+// Navigateurs intégrés aux applis (Facebook, Instagram, TikTok, Snapchat…) : on ne peut pas installer depuis eux
+var inApp=/FBAN|FBAV|FB_IAB|Instagram|musical_ly|Bytedance|TikTok|Snapchat|Line\/|Twitter|LinkedInApp|GSA\//i.test(U)||(android&&/; wv\)/.test(U));
+var iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo/i.test(U);
+var P=null,attente=null;
+var SHARE='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>';
+var PLUS='<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>';
+function st(n,t){return '<div class="st"><span class="n">'+n+'</span><span>'+t+'</span></div>'}
+function show(html){H.innerHTML=html;H.style.display='block';if(H.scrollIntoView)H.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function copier(){
+ var fin=function(){var c=document.getElementById('cp');if(c)c.textContent='✓ Lien copié';};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(LINK).then(fin,function(){prompt('Copiez ce lien :',LINK)})}
+ else prompt('Copiez ce lien :',LINK)}
+window.ofyCopier=copier;
+var CP='<button class="b sec" id="cp" type="button" onclick="ofyCopier()">📋 Copier le lien</button>';
 
-var P=null,btn=document.getElementById('go'),H=document.getElementById('h');
-var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){location.replace('./')}
+// Déjà ouverte depuis l'écran d'accueil : on va dans l'appli
+if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone){location.replace('./');return}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();P=e});
-addEventListener('appinstalled',function(){document.getElementById('ok').style.display='block';H.style.display='none'});
-function aide(){H.style.display='block';H.innerHTML=ios
- ?'<b>Sur iPhone :</b><ol><li>Touchez le bouton <b>Partager</b> (carré avec une flèche) en bas de Safari.</li><li>Choisissez <b>« Sur l’écran d’accueil »</b>.</li><li>Touchez <b>Ajouter</b>.</li></ol>'
- :'<b>Dernière étape :</b><ol><li>Touchez le menu <b>⋮</b> du navigateur (en haut à droite).</li><li>Choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li><li>Confirmez.</li></ol>'}
-btn.onclick=function(){
- if(P){P.prompt();P.userChoice.then(function(r){if(r.outcome==='accepted')document.getElementById('ok').style.display='block';P=null});return}
- btn.textContent='Patientez…';var t=0,w=setInterval(function(){t++;if(P||t>12){clearInterval(w);btn.innerHTML='📲 Installer l’appli';if(P)btn.onclick();else aide()}},250)};
 
+addEventListener('beforeinstallprompt',function(e){
+ e.preventDefault();P=e;
+ if(attente){clearTimeout(attente);attente=null;installer();return}
+ btn.innerHTML='📲 Installer maintenant';btn.classList.add('pulse');
+ if(H.style.display==='block')H.insertAdjacentHTML('afterbegin','<b class="t" style="color:#0a7a3a">✓ Le bouton vert installe maintenant en une touche.</b>');
+});
+addEventListener('appinstalled',function(){OK.style.display='block';H.style.display='none';btn.style.display='none'});
+
+function installer(){
+ var p=P;P=null;btn.classList.remove('pulse');btn.innerHTML='📲 Installer l’application';
+ p.prompt();
+ p.userChoice.then(function(r){if(r&&r.outcome==='accepted'){OK.style.display='block';H.style.display='none';btn.style.display='none'}}).catch(function(){});
+}
+
+function aideIphone(){
+ if(inApp){
+  show('<b class="t">Ouvrez d’abord cette page dans Safari</b>'+
+   st(1,'Touchez les <b>⋯</b> (en haut ou en bas de l’écran).')+
+   st(2,'Choisissez <b>« Ouvrir dans Safari »</b> ou <b>« Ouvrir dans le navigateur »</b>.')+
+   st(3,'Dans Safari, touchez encore <b>Installer l’application</b>.')+
+   '<div class="note">Ou copiez le lien et collez-le dans Safari :</div>'+CP);
+  return}
+ var etapes=
+  st(1,'Touchez le bouton <b>Partager</b> '+SHARE+(iosOther?' (en haut, dans la barre d’adresse).':(iphone?' en bas de l’écran.':' en haut de l’écran.'))+
+     (iosOther?'':'<div class="note">Vous ne le voyez pas ? Touchez d’abord <b>⋯</b> en bas à droite, puis <b>Partager</b>.</div>'))+
+  st(2,'Descendez et touchez <b>« Sur l’écran d’accueil »</b> '+PLUS+'<div class="note">Parfois écrit « Ajouter à l’écran d’accueil ».</div>')+
+  st(3,'Touchez <b>Ajouter</b> en haut à droite. C’est fini : l’icône OFY est sur votre écran.');
+ show('<b class="t">Sur iPhone, 3 touches :</b>'+etapes+
+  '<div class="note">Vous êtes dans WhatsApp ? Touchez l’icône <b>Safari</b> 🧭 en bas à droite pour ouvrir la page dans Safari, puis suivez les étapes. Sinon, copiez le lien et collez-le dans Safari :</div>'+CP);
+ if(iphone&&!iosOther){AR.style.display='block';setTimeout(function(){AR.style.display='none'},12000)}
+}
+
+function aideAndroid(){
+ if(inApp){
+  var host=location.host+location.pathname;
+  show('<b class="t">Ouvrez d’abord cette page dans Chrome</b>'+
+   '<div class="note">L’appli que vous utilisez ne permet pas d’installer.</div>'+
+   '<a class="b" href="intent://'+host+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(LINK)+';end">🌐 Ouvrir dans Chrome</a>'+
+   '<div class="note">Ou touchez <b>⋮</b> puis « Ouvrir dans le navigateur ». Ou copiez le lien :</div>'+CP);
+  return}
+ show('<b class="t">Encore 2 touches :</b>'+
+  st(1,'Touchez le menu <b>⋮</b> du navigateur (en haut à droite, ou <b>≡</b> en bas sur Samsung).')+
+  st(2,'Choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>, puis confirmez.')+
+  '<div class="note">Si le bouton vert devient « Installer maintenant », touchez-le : il installe directement. Déjà installée ? Cherchez l’icône OFY sur votre écran d’accueil.</div>');
+}
+
+btn.onclick=function(){
+ if(P){installer();return}
+ if(attente)return;
+ if(ios){aideIphone();return}
+ if(inApp){aideAndroid();return}
+ // Le navigateur prépare parfois l'installation : on attend un peu avant d'expliquer
+ btn.innerHTML='⏳ Un instant…';
+ attente=setTimeout(function(){attente=null;btn.innerHTML='📲 Installer l’application';aideAndroid()},3000);
+};
+
+// Ouverte dans une appli (Facebook, TikTok…) ou un autre navigateur iPhone : on prévient tout de suite
+if(inApp||iosOther){btn.click()}
+})();
 </script>
 </body>
 </html>
