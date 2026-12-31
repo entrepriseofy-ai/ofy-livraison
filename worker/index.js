@@ -20,7 +20,6 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const url = new URL(req.url);
     const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-    if (req.method === "GET" && url.pathname === "/regles") { try { return json(await regles(env, url.searchParams)); } catch (e) { return json({ error: String(e && e.message || e) }, 500); } }
     if (req.method === "GET") return json({ ok: true, service: "OFY notifications", pret: !!env.GOOGLE_SA });
     if (req.method !== "POST") return json({ error: "méthode" }, 405);
     let body;
@@ -38,10 +37,8 @@ export default {
 };
 
 /* ---------- Jeton Google (compte de service) ---------- */
-let TOKS = {};
-async function google(env, scope) {
-  scope = scope || "https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore";
-  let TOK = TOKS[scope];
+let TOK = null;
+async function google(env) {
   if (!env.GOOGLE_SA) throw new Error("Secret GOOGLE_SA manquant");
   const sa = JSON.parse(env.GOOGLE_SA);
   if (!TOK || TOK.exp < Date.now() + 60000) {
@@ -50,7 +47,7 @@ async function google(env, scope) {
     const head = enc({ alg: "RS256", typ: "JWT" });
     const claim = enc({
       iss: sa.client_email,
-      scope,
+      scope: "https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore",
       aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
     });
     const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
@@ -63,7 +60,7 @@ async function google(env, scope) {
     });
     const d = await r.json();
     if (!d.access_token) throw new Error("Connexion Google refusée : " + JSON.stringify(d));
-    TOK = TOKS[scope] = { t: d.access_token, exp: Date.now() + d.expires_in * 1000 };
+    TOK = { t: d.access_token, exp: Date.now() + d.expires_in * 1000 };
   }
   return TOK.t;
 }
@@ -184,19 +181,4 @@ async function classer(g, env, b) {
   const img = String(b.img || "");
   if (img.length > 1500000) throw new Error("image trop grande");
   return await env.CLASSEUR.classer({ img, cats: Array.isArray(b.cats) ? b.cats.slice(0, 60) : [] });
-}
-
-/* ---------- TEMPORAIRE : règles Firestore (lecture, essai, mise en ligne), clé secrète RULES_KEY obligatoire ---------- */
-const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(String(t || "").replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
-async function regles(env, q) {
-  if (!env.RULES_KEY || env.RULES_KEY.length < 32 || String(q.get("k") || "") !== env.RULES_KEY) throw new Error("clé");
-  const g = await google(env, "https://www.googleapis.com/auth/cloud-platform");
-  const R = "https://firebaserules.googleapis.com/v1", P = "projects/" + env.PROJECT_ID, H = { Authorization: "Bearer " + g, "Content-Type": "application/json" };
-  const call = async (m, path, body) => { const r = await fetch(R + "/" + path, { method: m, headers: H, body: body ? JSON.stringify(body) : undefined }); const d = await r.json(); if (!r.ok) throw new Error(m + " " + path + " : " + r.status + " " + JSON.stringify(d).slice(0, 800)); return d; };
-  const a = q.get("a");
-  if (a === "lire") { const rel = await call("GET", P + "/releases/cloud.firestore"); const rs = await call("GET", rel.rulesetName); return { release: rel, files: rs.source.files }; }
-  const src = unb64(q.get("src")), source = { files: [{ name: "firestore.rules", content: src }] };
-  if (a === "tester") return await call("POST", P + ":test", { source, testSuite: JSON.parse(unb64(q.get("t"))) });
-  if (a === "publier") { const rs = await call("POST", P + "/rulesets", { source }); const rel = await call("PATCH", P + "/releases/cloud.firestore", { release: { name: P + "/releases/cloud.firestore", rulesetName: rs.name } }); return { ruleset: rs.name, release: rel }; }
-  throw new Error("action");
 }
