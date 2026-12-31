@@ -1,5 +1,6 @@
 // OFY Livraison – envoi des notifications (Firebase Cloud Messaging) depuis Cloudflare.
 // Secret à définir dans Cloudflare : GOOGLE_SA = contenu complet du fichier JSON « clé privée » Firebase.
+// Liaison de service CLASSEUR -> worker « ofytick », point d'entrée « ClasseurPhotos » (reconnaissance des photos de produits par l'IA).
 
 const CLIENT_MSG = {
   "Confirmée": "✅ Votre commande est confirmée.",
@@ -27,6 +28,7 @@ export default {
       const g = await google(env);
       if (url.pathname === "/register") return json(await register(g, env, body));
       if (url.pathname === "/notify") return json(await notify(g, env, body));
+      if (url.pathname === "/classer") return json(await classer(g, env, body));
       return json({ error: "inconnu" }, 404);
     } catch (e) {
       return json({ error: String(e && e.message || e) }, 500);
@@ -164,4 +166,19 @@ async function sendAll(g, env, list, title, body, link, tag) {
     if (r.status === 404 || r.status === 400) await delDoc(g, env, "pushTokens/" + x.id); // téléphone désinscrit
     return false;
   }));
+}
+
+/* ---------- Reconnaissance d’une photo de produit (administrateurs seulement) ---------- */
+async function classer(g, env, b) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.API_KEY}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: String(b.idToken || "") }) });
+  const d = await r.json();
+  const uid = d.users && d.users[0] && d.users[0].localId;
+  if (!uid) throw new Error("connexion équipe invalide");
+  const s = await getDoc(g, env, "staff/" + uid);
+  if (!s || s.on === false || !["gen", "adm"].includes(s.role)) throw new Error("réservé aux administrateurs");
+  if (!env.CLASSEUR) throw new Error("reconnaissance des photos non reliée");
+  const img = String(b.img || "");
+  if (img.length > 1500000) throw new Error("image trop grande");
+  return await env.CLASSEUR.classer({ img, cats: Array.isArray(b.cats) ? b.cats.slice(0, 60) : [] });
 }

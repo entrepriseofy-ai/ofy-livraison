@@ -9,3 +9,8 @@ PROJECT_ID = "ofy-livraison-a1b2c"
 API_KEY = "AIzaSyDyg-X3Vc0bPTKzhNlDv7FyFtkPh6r2s9w"
 ALLOWED_ORIGIN = "https://entrepriseofy-ai.github.io"
 SITE_URL = "https://entrepriseofy-ai.github.io/ofy-livraison/"
+
+[[services]]
+binding = "CLASSEUR"
+service = "ofytick"
+entrypoint = "ClasseurPhotos"
